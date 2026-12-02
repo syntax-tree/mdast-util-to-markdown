@@ -3794,6 +3794,58 @@ test('listItem', async function (t) {
   )
 
   await t.test(
+    'should not use a blank line before indented html that can interrupt a paragraph, in a tight list item',
+    async function () {
+      assert.equal(
+        to({
+          type: 'listItem',
+          spread: false,
+          children: [
+            {type: 'paragraph', children: [{type: 'text', value: 'a'}]},
+            {type: 'html', value: '   <div>'}
+          ]
+        }),
+        '* a\n     <div>\n'
+      )
+    }
+  )
+
+  await t.test(
+    'should not use blank lines around indented html that ends by itself, in a tight list item',
+    async function () {
+      assert.equal(
+        to({
+          type: 'listItem',
+          spread: false,
+          children: [
+            {type: 'paragraph', children: [{type: 'text', value: 'a'}]},
+            {type: 'html', value: ' <pre>b</pre>'},
+            {type: 'paragraph', children: [{type: 'text', value: 'c'}]}
+          ]
+        }),
+        '* a\n   <pre>b</pre>\n  c\n'
+      )
+    }
+  )
+
+  await t.test(
+    'should use a blank line before indented html that cannot interrupt a paragraph, in a tight list item',
+    async function () {
+      assert.equal(
+        to({
+          type: 'listItem',
+          spread: false,
+          children: [
+            {type: 'paragraph', children: [{type: 'text', value: 'a'}]},
+            {type: 'html', value: ' <b>'}
+          ]
+        }),
+        '* a\n\n   <b>\n'
+      )
+    }
+  )
+
+  await t.test(
     'should compare tag names case-insensitively, in a tight list item',
     async function () {
       assert.equal(
@@ -6109,6 +6161,30 @@ a _\\__ is this emphasis? _\\__`
         )
       )
 
+      assert.equal(to(from(value)), value)
+    }
+  )
+
+  await t.test(
+    'should roundtrip indented html in tight list items',
+    async function () {
+      const value = '* a\n   <div>b</div>\n* c\n'
+      assert.equal(to(from(value)), value)
+    }
+  )
+
+  await t.test(
+    'should roundtrip indented raw html in tight list items',
+    async function () {
+      const value = '* a\n   <pre>b</pre>\n  c\n* d\n'
+      assert.equal(to(from(value)), value)
+    }
+  )
+
+  await t.test(
+    'should roundtrip html indented with a tab in tight list items',
+    async function () {
+      const value = '* a\n   \t<div>b</div>\n* c\n'
       assert.equal(to(from(value)), value)
     }
   )
