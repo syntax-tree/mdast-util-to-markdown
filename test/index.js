@@ -799,6 +799,30 @@ test('break', async function (t) {
       assert.equal(to(from('a  \nb\n=\n'), {setext: true}), 'a\\\nb\n=\n')
     }
   )
+
+  await t.test(
+    'should serialize breaks at the end of attention after it',
+    async function () {
+      assert.equal(
+        to({
+          type: 'paragraph',
+          children: [
+            {type: 'text', value: 'a'},
+            {
+              type: 'strong',
+              children: [
+                {type: 'text', value: 'b'},
+                {type: 'break'},
+                {type: 'emphasis', children: [{type: 'break'}]}
+              ]
+            },
+            {type: 'text', value: 'c'}
+          ]
+        }),
+        'a**b**\\\n\\\nc\n'
+      )
+    }
+  )
 })
 
 test('code (flow)', async function (t) {
