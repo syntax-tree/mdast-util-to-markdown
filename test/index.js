@@ -3810,6 +3810,21 @@ test('listItem', async function (t) {
     }
   )
 
+  await t.test('should support indented html in lists', async function () {
+    assert.equal(
+      to({
+        type: 'listItem',
+        spread: false,
+        children: [
+          {type: 'paragraph', children: [{type: 'text', value: 'a'}]},
+          {type: 'html', value: '  <pre>b</pre>'},
+          {type: 'paragraph', children: [{type: 'text', value: 'c'}]}
+        ]
+      }),
+      '* a\n    <pre>b</pre>\n  c\n'
+    )
+  })
+
   await t.test(
     'should use a blank line after html that ends at a blank line, in a tight list item',
     async function () {
