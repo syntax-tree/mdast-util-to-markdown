@@ -1504,6 +1504,26 @@ test('emphasis', async function (t) {
     }
   )
 
+  await t.test(
+    'should move a break at the end of emphasis after it',
+    async function () {
+      assert.equal(
+        to({
+          type: 'paragraph',
+          children: [
+            {type: 'text', value: 'a'},
+            {
+              type: 'emphasis',
+              children: [{type: 'text', value: 'b'}, {type: 'break'}]
+            },
+            {type: 'text', value: 'c'}
+          ]
+        }),
+        'a*b*\\\nc\n'
+      )
+    }
+  )
+
   await t.test('should escape in emphasis given directly', async function () {
     assert.equal(
       to({type: 'emphasis', children: [{type: 'text', value: '*'}]}),
@@ -4597,6 +4617,102 @@ test('strong', async function (t) {
         }),
         '\\\n**&#x20;x**\n'
       )
+    }
+  )
+
+  await t.test(
+    'should move a break at the end of strong after it',
+    async function () {
+      assert.equal(
+        to({
+          type: 'paragraph',
+          children: [
+            {type: 'text', value: 'a'},
+            {
+              type: 'strong',
+              children: [{type: 'text', value: 'b'}, {type: 'break'}]
+            },
+            {type: 'text', value: 'c'}
+          ]
+        }),
+        'a**b**\\\nc\n'
+      )
+    }
+  )
+
+  await t.test(
+    'should move breaks at the end of nested attention after it',
+    async function () {
+      assert.equal(
+        to({
+          type: 'paragraph',
+          children: [
+            {type: 'text', value: 'a'},
+            {
+              type: 'strong',
+              children: [
+                {
+                  type: 'emphasis',
+                  children: [{type: 'text', value: 'b'}, {type: 'break'}]
+                }
+              ]
+            },
+            {type: 'text', value: 'c'}
+          ]
+        }),
+        '&#x61;**_b_**\\\nc\n'
+      )
+    }
+  )
+
+  await t.test(
+    'should serialize strong with only a break as a break',
+    async function () {
+      assert.equal(
+        to({
+          type: 'paragraph',
+          children: [
+            {type: 'text', value: 'a'},
+            {type: 'strong', children: [{type: 'break'}]},
+            {type: 'text', value: 'c'}
+          ]
+        }),
+        'a\\\nc\n'
+      )
+    }
+  )
+
+  await t.test(
+    'should roundtrip a break at the end of strong as a break after it',
+    async function () {
+      const tree = from(
+        to({
+          type: 'paragraph',
+          children: [
+            {type: 'text', value: 'a'},
+            {
+              type: 'strong',
+              children: [{type: 'text', value: 'b'}, {type: 'break'}]
+            },
+            {type: 'text', value: 'c'}
+          ]
+        })
+      )
+      removePosition(tree, {force: true})
+      assert.deepEqual(tree, {
+        type: 'root',
+        children: [
+          {
+            type: 'paragraph',
+            children: [
+              {type: 'text', value: 'a'},
+              {type: 'strong', children: [{type: 'text', value: 'b'}]},
+              {type: 'break'},
+              {type: 'text', value: 'c'}
+            ]
+          }
+        ]
+      })
     }
   )
 
