@@ -5765,6 +5765,33 @@ test('roundtrip', async function (t) {
   )
 
   await t.test(
+    'should roundtrip link references w/ escapes at the start of a line in the label',
+    async function () {
+      assert.equal(
+        to(from('[a\n#b]\n\n[a #b]: c\n')),
+        '[a\n\\#b][a #b]\n\n[a #b]: c\n'
+      )
+    }
+  )
+
+  await t.test(
+    'should roundtrip image references w/ escapes at the start of a line in the label',
+    async function () {
+      assert.equal(
+        to(from('![a\n`b`][]\n\n[a `b`]: c\n')),
+        '![a\nb][a `b`]\n\n[a `b`]: c\n'
+      )
+    }
+  )
+
+  await t.test(
+    'should roundtrip definitions w/ escapes at the start of a line in the label',
+    async function () {
+      assert.equal(to(from('[a #b]\n\n[a\n#b]: c\n')), '[a #b]\n\n[a #b]: c\n')
+    }
+  )
+
+  await t.test(
     'should roundtrip potential prototype injections',
     async function () {
       const value = [
