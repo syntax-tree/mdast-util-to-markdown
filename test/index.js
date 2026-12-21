@@ -4786,8 +4786,106 @@ test('escape', async function (t) {
     'should escape what would otherwise be a named character reference',
     async function () {
       assert.equal(
-        to({type: 'paragraph', children: [{type: 'text', value: '&amp'}]}),
-        '\\&amp\n'
+        to({type: 'paragraph', children: [{type: 'text', value: '&amp;'}]}),
+        '\\&amp;\n'
+      )
+    }
+  )
+
+  await t.test(
+    'should not escape an ampersand that cannot form a character reference',
+    async function () {
+      assert.equal(
+        to({
+          type: 'paragraph',
+          children: [{type: 'text', value: 'AT&T, Q&A, &amp, &123;'}]
+        }),
+        'AT&T, Q&A, &amp, &123;\n'
+      )
+    }
+  )
+
+  await t.test(
+    'should not escape non-entity ampersands in link destinations',
+    async function () {
+      assert.equal(
+        to({
+          type: 'paragraph',
+          children: [
+            {
+              type: 'link',
+              url: 'https://example.com?a=1&b=2&amp;c=3',
+              children: [{type: 'text', value: 'x'}]
+            }
+          ]
+        }),
+        '[x](https://example.com?a=1&b=2\\&amp;c=3)\n'
+      )
+    }
+  )
+
+  await t.test(
+    'should escape an ampersand that could form a character reference across sibling nodes',
+    async function () {
+      assert.equal(
+        to({
+          type: 'paragraph',
+          children: [
+            {type: 'text', value: 'a &'},
+            {type: 'text', value: 'amp;'}
+          ]
+        }),
+        'a \\&amp;\n'
+      )
+      assert.equal(
+        to({
+          type: 'paragraph',
+          children: [
+            {type: 'text', value: 'a &a'},
+            {type: 'text', value: 'mp;'}
+          ]
+        }),
+        'a \\&amp;\n'
+      )
+      assert.equal(
+        to({
+          type: 'paragraph',
+          children: [
+            {type: 'text', value: 'a &amp'},
+            {type: 'text', value: ';'}
+          ]
+        }),
+        'a \\&amp;\n'
+      )
+      assert.equal(
+        to({
+          type: 'paragraph',
+          children: [
+            {type: 'text', value: 'a &#'},
+            {type: 'text', value: '9;'}
+          ]
+        }),
+        'a \\&#9;\n'
+      )
+      assert.equal(
+        to({
+          type: 'paragraph',
+          children: [
+            {type: 'text', value: 'a &#x'},
+            {type: 'text', value: '1f;'}
+          ]
+        }),
+        'a \\&#x1f;\n'
+      )
+      assert.equal(
+        to({
+          type: 'paragraph',
+          children: [
+            {type: 'text', value: 'a &b'},
+            {type: 'emphasis', children: [{type: 'text', value: 'c'}]}
+          ]
+        }),
+        'a &b*c*\n'
       )
     }
   )
@@ -4798,6 +4896,10 @@ test('escape', async function (t) {
       assert.equal(
         to({type: 'paragraph', children: [{type: 'text', value: '&#9;'}]}),
         '\\&#9;\n'
+      )
+      assert.equal(
+        to({type: 'paragraph', children: [{type: 'text', value: '&#x1f;'}]}),
+        '\\&#x1f;\n'
       )
     }
   )
