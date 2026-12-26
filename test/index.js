@@ -823,6 +823,51 @@ test('break', async function (t) {
       )
     }
   )
+
+  await t.test(
+    'should escape what starts a line after breaks at the end of attention',
+    async function () {
+      assert.equal(
+        to({
+          type: 'paragraph',
+          children: [
+            {
+              type: 'strong',
+              children: [{type: 'text', value: 'a'}, {type: 'break'}]
+            },
+            {type: 'text', value: '- b'}
+          ]
+        }),
+        '**a**\\\n\\- b\n'
+      )
+    }
+  )
+
+  await t.test(
+    'should escape what starts a line after breaks at the end of nested attention',
+    async function () {
+      assert.equal(
+        to({
+          type: 'paragraph',
+          children: [
+            {type: 'text', value: 'a '},
+            {
+              type: 'emphasis',
+              children: [
+                {type: 'text', value: 'b '},
+                {
+                  type: 'strong',
+                  children: [{type: 'text', value: 'c'}, {type: 'break'}]
+                }
+              ]
+            },
+            {type: 'text', value: '> d'}
+          ]
+        }),
+        'a *b __c__*\\\n\\> d\n'
+      )
+    }
+  )
 })
 
 test('code (flow)', async function (t) {
