@@ -365,6 +365,8 @@ Marker to use in certain cases where the primary bullet doesn’t work (`'*'`,
 `'+'`, or `'-'`, default: `'-'` when `bullet` is `'*'`, `'*'` otherwise).
 
 Cannot be equal to `bullet`.
+If one marker would merge adjacent lists and the other would turn a list item
+into a thematic break, the remaining marker is used.
 
 ###### `options.bulletOrdered`
 

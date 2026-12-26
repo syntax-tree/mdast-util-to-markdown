@@ -5970,6 +5970,22 @@ test('roundtrip', async function (t) {
     }
   )
 
+  await t.test(
+    'should roundtrip adjacent lists starting with thematic breaks',
+    async function () {
+      const value = '- ***\n\n+ ***\n\n- ***\n'
+      assert.equal(to(from(value)), value)
+    }
+  )
+
+  await t.test(
+    'should not use the rule marker as the alternate list bullet',
+    async function () {
+      const value = '* a\n\n+ ---\n'
+      assert.equal(to(from(value), {rule: '-'}), value)
+    }
+  )
+
   await t.test('should roundtrip adjacent ordered lists', async function () {
     const expected = from('1. a\n1) b')
     const actual = from(to(expected))
