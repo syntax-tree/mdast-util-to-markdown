@@ -5741,6 +5741,36 @@ test('roundtrip', async function (t) {
   )
 
   await t.test(
+    'should roundtrip links that cannot be parsed as email autolinks',
+    async function () {
+      let value = ''
+
+      for (const address of [
+        'me@my_host.example.com',
+        'a@-b.c',
+        'a@b-.c',
+        'a@b..c',
+        '@b.c',
+        'a!b@c.d',
+        'ä@b.c',
+        'a@' + 'b'.repeat(64)
+      ]) {
+        value += '[' + address + '](mailto:' + address + ')\n'
+      }
+
+      assert.equal(to(from(value)), value)
+    }
+  )
+
+  await t.test(
+    'should roundtrip an email autolink and a mailto URI autolink',
+    async function () {
+      const value = '<a+b@' + 'b'.repeat(63) + '.c>\n<mailto:a@b_c.d>\n'
+      assert.equal(to(from(value)), value)
+    }
+  )
+
+  await t.test(
     'should roundtrip astral characters around attention',
     async function () {
       const value = '&#x1F4A1;**&#x20;a&#x20;**&#x1F4A1;\n'
