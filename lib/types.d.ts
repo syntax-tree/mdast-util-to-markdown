@@ -668,6 +668,7 @@ export interface Options {
   handlers?: Partial<Handlers> | null | undefined
   /**
    * Whether to increment the counter of ordered lists items (default: `true`).
+   * Ordered list markers are capped at `999999999` to stay valid Markdown.
    */
   incrementListMarker?: boolean | null | undefined
   /**

@@ -402,6 +402,7 @@ empty, or if it starts or ends in blank lines.
 
 Whether to increment the counter of ordered lists items (`boolean`, default:
 `true`).
+Ordered list markers are capped at `999999999` to stay valid Markdown.
 
 ###### `options.listItemIndent`
 

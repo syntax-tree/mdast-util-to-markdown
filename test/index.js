@@ -3478,6 +3478,20 @@ test('list', async function (t) {
   )
 
   await t.test(
+    'should roundtrip ordered lists when numbering reaches nine digits',
+    async function () {
+      const tree = from('999999998. a\n999999999. b\n999999999. c\n')
+      const markdown = to(tree)
+      const actual = from(markdown)
+
+      assert.equal(markdown, '999999998. a\n999999999. b\n999999999. c\n')
+      removePosition(actual, {force: true})
+      removePosition(tree, {force: true})
+      assert.deepEqual(actual, tree)
+    }
+  )
+
+  await t.test(
     'should support a correct prefix and indent `listItemIndent: "mixed"` and a tight list',
     async function () {
       assert.equal(
